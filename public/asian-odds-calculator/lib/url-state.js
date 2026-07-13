@@ -10,7 +10,7 @@ export const DEFAULT_STATE = Object.freeze({
   harderLine: 2.5,
   harderOdds: 105,
   oddsFormat: "american",
-  totalStake: 100,
+  totalStake: 40,
   selectedTarget: "integer",
 });
 
