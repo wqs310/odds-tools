@@ -1,5 +1,10 @@
 # Odds Tools
 
+**Live demos:** [Asian Odds Calculator](https://russellsun.com/asian-odds-calculator/)
+· [No-Vig Calculator](https://russellsun.com/no-vig-calculator/)
+
+Both demos are publicly accessible without an account or access code.
+
 Two independent browser calculators with pure JavaScript modules and no runtime
 third-party dependencies. MIT licensed.
 
