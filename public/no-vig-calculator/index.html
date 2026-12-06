@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>No-Vig Probability Calculator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="app-header__home" href="/">&larr; Odds Tools</a>
+      <h1>No-Vig Probability Calculator</h1>
+      <p class="app-header__subtitle">
+        Editable cells are <strong>yellow</strong>. Valid market-derived no-vig results update immediately in <strong>green</strong>.
+      </p>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <section class="panel" aria-labelledby="inputs-heading">
+      <h2 class="panel__title" id="inputs-heading">1. Inputs</h2>
+      <div class="panel__body panel__body--split">
+        <form class="input-form" autocomplete="off">
+          <fieldset class="leg-group leg-group--single">
+            <legend>Market</legend>
+            <div class="field">
+              <label for="marketType">Market type</label>
+              <select id="marketType" name="marketType" class="input input--yellow"></select>
+            </div>
+          </fieldset>
+
+          <fieldset class="leg-group" id="oddsFieldset">
+            <legend>Decimal odds</legend>
+            <div id="oddsFields" class="odds-fields"></div>
+          </fieldset>
+        </form>
+
+        <aside class="method-note">
+          <h3>Proportional No-Vig Method</h3>
+          <p>
+            The calculator normalizes the bookmaker's implied probabilities so that they sum to 100%. The result is a market-derived no-vig estimate, not an independently modeled true probability.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="results-heading">
+      <h2 class="panel__title" id="results-heading">2. Results</h2>
+      <div class="panel__body" id="mainResults" aria-live="polite">
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption class="sr-only">No-vig probability results by outcome</caption>
+            <thead>
+              <tr>
+                <th scope="col">Outcome</th>
+                <th scope="col">Decimal Odds</th>
+                <th scope="col">Raw Implied Probability</th>
+                <th scope="col">No-Vig Probability</th>
+                <th scope="col">Fair Odds</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+        <dl class="summary-grid">
+          <div>
+            <dt>Total Implied Probability</dt>
+            <dd id="totalImpliedProbability">&mdash;</dd>
+          </div>
+          <div>
+            <dt>Overround</dt>
+            <dd id="overround">&mdash;</dd>
+          </div>
+          <div>
+            <dt>No-Vig Probability Sum</dt>
+            <dd id="noVigProbabilitySum">&mdash;</dd>
+          </div>
+        </dl>
+        <p id="mainResultsMessage" class="field-error result-message" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="range-heading">
+      <h2 class="panel__title" id="range-heading">3. Target Probability Range <span class="panel__optional">(optional)</span></h2>
+      <div class="panel__body" aria-live="polite">
+        <form class="input-form" autocomplete="off">
+          <fieldset class="leg-group range-group">
+            <legend>Range check</legend>
+            <div class="field">
+              <label for="targetOutcome">Outcome</label>
+              <select id="targetOutcome" name="targetOutcome" class="input input--yellow"></select>
+            </div>
+            <div class="field">
+              <label for="minimumPercent">Minimum %</label>
+              <input type="number" step="any" min="0" max="100" inputmode="decimal" id="minimumPercent" name="minimumPercent" class="input input--yellow" />
+            </div>
+            <div class="field">
+              <label for="maximumPercent">Maximum %</label>
+              <input type="number" step="any" min="0" max="100" inputmode="decimal" id="maximumPercent" name="maximumPercent" class="input input--yellow" />
+            </div>
+          </fieldset>
+        </form>
+
+        <p id="rangeError" class="field-error" role="alert" hidden></p>
+        <div id="rangeResults" class="range-results" hidden>
+          <p id="rangeProbability"></p>
+          <p id="rangeStatus" class="status-value"></p>
+          <dl class="summary-grid summary-grid--compact">
+            <div>
+              <dt>Distance from minimum</dt>
+              <dd id="distanceFromMinimum"></dd>
+            </div>
+            <div>
+              <dt>Distance from maximum</dt>
+              <dd id="distanceFromMaximum"></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="guide-heading">
+      <h2 class="panel__title" id="guide-heading">4. Formula Guide</h2>
+      <div class="panel__body">
+        <details class="guide-item" open>
+          <summary>Proportional No-Vig Method</summary>
+          <p>
+            The calculator normalizes the bookmaker's implied probabilities so that they sum to 100%. The result is a market-derived no-vig estimate, not an independently modeled true probability.
+          </p>
+        </details>
+        <details class="guide-item">
+          <summary>Core formulas</summary>
+          <ul>
+            <li>Raw implied probability: <code>1 / decimal odds</code></li>
+            <li>Total implied probability: <code>sum(raw implied probabilities)</code></li>
+            <li>No-vig probability: <code>raw implied probability / total implied probability</code></li>
+            <li>Fair odds: <code>1 / no-vig probability</code></li>
+            <li>Overround: <code>total implied probability - 1</code></li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Private operations tool. Decimal odds only; V1 uses proportional normalization.
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

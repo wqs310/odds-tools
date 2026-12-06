@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asian Odds Calculator | Russell Sun</title>
+  <meta name="description" content="Calculate exact stake splits and synthetic odds for adjacent Asian handicap and total-market lines." />
+  <meta property="og:title" content="Asian Odds Calculator | Russell Sun" />
+  <meta property="og:description" content="Calculate exact stake splits and synthetic odds for adjacent Asian handicap and total-market lines." />
+  <meta property="og:url" content="https://russellsun.com/asian-odds-calculator" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="/asian-odds-calculator/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="app-header__home" href="/">&larr; Odds Tools</a>
+      <h1>Asian Line Synthesizer — Desktop Calculator</h1>
+      <p class="app-header__subtitle">
+        Editable cells are <strong>yellow</strong>. Change any yellow input and the <strong>green</strong> results update immediately. No submit button needed.
+      </p>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+
+    <!-- 1. INPUTS -->
+    <section class="panel" aria-labelledby="inputs-heading">
+      <h2 class="panel__title" id="inputs-heading">1. Inputs</h2>
+      <div class="panel__body panel__body--split">
+
+        <form class="input-form" autocomplete="off">
+          <fieldset class="leg-group">
+            <legend>Easier leg <span class="hint">(more likely to win)</span></legend>
+            <div class="field">
+              <label for="easierLine">Easier .5 leg line</label>
+              <input type="number" step="0.5" inputmode="decimal" id="easierLine" name="easierLine" class="input input--yellow" />
+            </div>
+            <div class="field">
+              <label for="easierOdds">Easier leg odds</label>
+              <input type="number" step="any" inputmode="decimal" id="easierOdds" name="easierOdds" class="input input--yellow" />
+            </div>
+          </fieldset>
+
+          <fieldset class="leg-group">
+            <legend>Harder leg <span class="hint">(less likely to win)</span></legend>
+            <div class="field">
+              <label for="harderLine">Harder .5 leg line</label>
+              <input type="number" step="0.5" inputmode="decimal" id="harderLine" name="harderLine" class="input input--yellow" />
+            </div>
+            <div class="field">
+              <label for="harderOdds">Harder leg odds</label>
+              <input type="number" step="any" inputmode="decimal" id="harderOdds" name="harderOdds" class="input input--yellow" />
+            </div>
+          </fieldset>
+
+          <fieldset class="leg-group">
+            <legend>Additional settings</legend>
+            <div class="field">
+              <label for="oddsFormat">Odds format</label>
+              <select id="oddsFormat" name="oddsFormat" class="input input--yellow">
+                <option value="american">American</option>
+                <option value="decimal">Decimal</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="totalStake">Total stake</label>
+              <input type="number" step="0.01" min="0" inputmode="decimal" id="totalStake" name="totalStake" class="input input--yellow" aria-describedby="stakeError" />
+              <p id="stakeError" class="field-error" role="alert" hidden></p>
+            </div>
+          </fieldset>
+
+          <div class="input-form__actions">
+            <button type="button" id="resetExampleBtn" class="btn btn--secondary">Reset to example</button>
+          </div>
+        </form>
+
+        <aside class="easier-harder-note">
+          <h3>Easier vs. harder leg</h3>
+          <p>
+            The <strong>easier</strong> leg is the outcome more likely to win; the <strong>harder</strong> leg is less
+            likely. This is independent of which number is numerically larger:
+          </p>
+          <ul>
+            <li><strong>Over market:</strong> the lower total is easier.</li>
+            <li><strong>Under market:</strong> the higher total is easier.</li>
+            <li><strong>Handicap market:</strong> easier/harder depends on the selected team and handicap direction.</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. INPUT CHECK -->
+    <section class="panel" aria-labelledby="check-heading">
+      <h2 class="panel__title" id="check-heading">2. Input Check</h2>
+      <div class="panel__body">
+        <dl class="status-list" id="statusList">
+          <div class="status-row">
+            <dt>Leg spacing</dt>
+            <dd id="statusLegSpacing" class="status-value" role="status"></dd>
+          </div>
+          <div class="status-row">
+            <dt>Odds validity</dt>
+            <dd id="statusOddsValidity" class="status-value" role="status"></dd>
+          </div>
+          <div class="status-row status-row--overall">
+            <dt>Overall readiness</dt>
+            <dd id="statusReady" class="status-value status-value--large" role="status" aria-live="polite"></dd>
+          </div>
+        </dl>
+        <p class="fine-print">Interpretation: easier leg is more likely to win; harder leg is less likely.</p>
+      </div>
+    </section>
+
+    <!-- 3. ODDS CONVERSION -->
+    <section class="panel" aria-labelledby="conversion-heading">
+      <h2 class="panel__title" id="conversion-heading">3. Odds Conversion</h2>
+      <div class="panel__body">
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption class="sr-only">Odds conversion for each leg</caption>
+            <thead>
+              <tr>
+                <th scope="col">Leg</th>
+                <th scope="col">Line</th>
+                <th scope="col">Entered Odds</th>
+                <th scope="col">Decimal Odds</th>
+                <th scope="col">Implied Probability</th>
+              </tr>
+            </thead>
+            <tbody id="oddsConversionBody"></tbody>
+          </table>
+        </div>
+        <p class="fine-print">Implied probability is raw (1 / decimal odds) — bookmaker vig is not removed.</p>
+      </div>
+    </section>
+
+    <!-- 4. SYNTHETIC LINES -->
+    <section class="panel" aria-labelledby="synthetic-heading">
+      <h2 class="panel__title" id="synthetic-heading">4. Synthetic Lines — Exact Odds-Dependent Stake Split</h2>
+      <div class="panel__body">
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption class="sr-only">Synthetic target lines and calculated stake splits</caption>
+            <thead>
+              <tr>
+                <th scope="col">Target Type</th>
+                <th scope="col">Target Line</th>
+                <th scope="col">Easier Weight</th>
+                <th scope="col">Harder Weight</th>
+                <th scope="col">Synthetic Decimal</th>
+                <th scope="col">Synthetic American</th>
+                <th scope="col">Easier Stake</th>
+                <th scope="col">Harder Stake</th>
+              </tr>
+            </thead>
+            <tbody id="syntheticLinesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SELECT TARGET / ORDER TICKET -->
+    <section class="panel" aria-labelledby="target-heading">
+      <h2 class="panel__title" id="target-heading">5. Select One Target</h2>
+      <div class="panel__body">
+        <div class="field field--inline">
+          <label for="selectedTarget">Target synthetic line</label>
+          <select id="selectedTarget" name="selectedTarget" class="input input--yellow">
+            <option value="easier-half">Easier .5</option>
+            <option value="easier-quarter">Easier .25</option>
+            <option value="integer">Integer .0</option>
+            <option value="harder-quarter">Harder .25</option>
+            <option value="harder-half">Harder .5</option>
+          </select>
+        </div>
+
+        <div class="order-ticket" id="orderTicket" aria-live="polite">
+          <h3 class="order-ticket__title">Order Ticket</h3>
+          <dl class="order-ticket__grid">
+            <div><dt>Target line</dt><dd id="ticketTargetLine"></dd></div>
+            <div><dt>Easier-leg line</dt><dd id="ticketEasierLine"></dd></div>
+            <div><dt>Harder-leg line</dt><dd id="ticketHarderLine"></dd></div>
+            <div><dt>Easier odds entered</dt><dd id="ticketEasierOdds"></dd></div>
+            <div><dt>Harder odds entered</dt><dd id="ticketHarderOdds"></dd></div>
+            <div><dt>Easier weight</dt><dd id="ticketEasierWeight"></dd></div>
+            <div><dt>Harder weight</dt><dd id="ticketHarderWeight"></dd></div>
+            <div><dt>Easier stake</dt><dd id="ticketEasierStake"></dd></div>
+            <div><dt>Harder stake</dt><dd id="ticketHarderStake"></dd></div>
+            <div><dt>Synthetic decimal odds</dt><dd id="ticketSyntheticDecimal"></dd></div>
+            <div><dt>Synthetic American odds</dt><dd id="ticketSyntheticAmerican"></dd></div>
+            <div class="order-ticket__highlight"><dt>Total synthetic return if both legs win</dt><dd id="ticketTotalReturn"></dd></div>
+          </dl>
+          <p id="ticketWeightWarning" class="weight-warning" role="alert" hidden></p>
+          <div class="order-ticket__actions">
+            <button type="button" id="copyResultsBtn" class="btn btn--secondary">Copy results</button>
+            <span id="copyConfirmation" class="copy-confirmation" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FORMULA GUIDE -->
+    <section class="panel" aria-labelledby="guide-heading">
+      <h2 class="panel__title" id="guide-heading">6. Formula &amp; Usage Guide</h2>
+      <div class="panel__body">
+        <details class="guide-item" open>
+          <summary>How to identify the easier leg</summary>
+          <p>
+            The easier leg is whichever side is <strong>more likely to win</strong> — not necessarily the numerically
+            smaller line. For an Over market, the lower total is easier. For an Under market, the higher total is
+            easier. For a handicap market, it depends on the selected team and the direction of the handicap.
+          </p>
+        </details>
+        <details class="guide-item">
+          <summary>Why the split is odds-dependent (not 50/50)</summary>
+          <p>
+            A simple 50/50 or linear split assumes both legs are equally likely, which is almost never true for
+            adjacent lines. This calculator uses <strong>exact settlement-replication weights</strong> derived from
+            each leg's decimal odds, so the synthetic price reflects the real probability implied by the market.
+          </p>
+        </details>
+        <details class="guide-item">
+          <summary>Odds conversion formulas</summary>
+          <ul>
+            <li>American → Decimal (positive): <code>decimal = 1 + american / 100</code></li>
+            <li>American → Decimal (negative): <code>decimal = 1 + 100 / abs(american)</code></li>
+            <li>Decimal → American (≥ 2.0): <code>american = (decimal − 1) × 100</code></li>
+            <li>Decimal → American (&lt; 2.0): <code>american = −100 / (decimal − 1)</code></li>
+            <li>Implied probability: <code>probability = 1 / decimal</code> (raw; vig not removed)</li>
+          </ul>
+        </details>
+        <details class="guide-item">
+          <summary>Synthetic target lines</summary>
+          <p>Given easier line <code>E</code> and harder line <code>H</code>, where <code>abs(H − E) = 1.0</code>:</p>
+          <ul>
+            <li>Easier .5 = <code>E</code></li>
+            <li>Easier .25 = <code>E + 0.25 × (H − E)</code></li>
+            <li>Integer .0 = <code>(E + H) / 2</code></li>
+            <li>Harder .25 = <code>E + 0.75 × (H − E)</code></li>
+            <li>Harder .5 = <code>H</code></li>
+          </ul>
+        </details>
+        <details class="guide-item">
+          <summary>Exact stake-weight formulas</summary>
+          <p>Let <code>dE</code>, <code>dH</code> be the easier/harder decimal odds, and <code>wE</code>, <code>wH</code> the stake weights (<code>wH = 1 − wE</code>):</p>
+          <ul>
+            <li>Easier .5: <code>wE = 1</code></li>
+            <li>Easier .25: <code>wE = (dH + 1) / (dE + dH)</code></li>
+            <li>Integer .0: <code>wE = 1 / dE</code></li>
+            <li>Harder .25: <code>wE = 0.5 / dE</code></li>
+            <li>Harder .5: <code>wE = 0</code></li>
+          </ul>
+          <p>Synthetic decimal odds: <code>wE × dE + wH × dH</code>. Stakes: <code>totalStake × wE</code> and <code>totalStake × wH</code>.</p>
+        </details>
+        <details class="guide-item">
+          <summary>Validation &amp; odds-range decision</summary>
+          <p>
+            American odds strictly between −100 and +100 (exclusive) are rejected — standard sportsbook convention has
+            no such price (e.g. there is no valid "+50" American price). Decimal odds must be greater than 1.0. Stake
+            must be a finite number ≥ 0.
+          </p>
+        </details>
+        <details class="guide-item">
+          <summary>Examples: Over, Under, and handicap markets</summary>
+          <ul>
+            <li><strong>Over market:</strong> Over 1.5 (easier) / Over 2.5 (harder) — the lower total is more likely.</li>
+            <li><strong>Under market:</strong> Under 2.5 (easier) / Under 1.5 (harder) — the higher total is more likely.</li>
+            <li><strong>Handicap market:</strong> Team A −0.5 (easier) / Team A −1.5 (harder) if Team A is favored.</li>
+          </ul>
+        </details>
+        <details class="guide-item">
+          <summary>Important note on vig</summary>
+          <p>This calculator uses quoted odds directly and does <strong>not</strong> remove bookmaker vig (juice/overround) from implied probabilities.</p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>© 2026 Russell Sun. Calculations run entirely in your browser — no data is sent anywhere.</p>
+  </footer>
+
+  <script type="module" src="/asian-odds-calculator/app.js"></script>
+</body>
+</html>
