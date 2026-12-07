@@ -168,3 +168,15 @@ test("computeSyntheticResults — negative-numbered lines (handicap market)", ()
   const lines = results.map((r) => r.targetLine);
   assert.deepEqual(lines, [-1.5, -1.25, -1, -0.75, -0.5]);
 });
+
+test('published Over 1.75 example replicates half-win/half-push settlement', () => {
+  const result = computeSyntheticResults({easierLine:1.5, harderLine:2.5, easierDecimalOdds:1.8, harderDecimalOdds:5, totalStake:100})
+    .find(row => row.targetType === 'easier-quarter');
+  approx(result.targetLine, 1.75);
+  approx(result.easierWeight, 15/17);
+  approx(result.harderWeight, 2/17);
+  approx(result.easierStake, 88.2352941176);
+  approx(result.harderStake, 11.7647058824);
+  approx(result.syntheticDecimalOdds, 37/17);
+  approx(result.easierStake * 1.8, 50 * result.syntheticDecimalOdds + 50);
+});

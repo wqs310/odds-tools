@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asian Odds Calculator | Russell Sun</title>
+  <title>Asian Odds Calculator — Handicap &amp; Total Line Synthesis</title>
   <meta name="description" content="Calculate exact stake splits and synthetic odds for adjacent Asian handicap and total-market lines." />
-  <meta property="og:title" content="Asian Odds Calculator | Russell Sun" />
+  <meta property="og:title" content="Asian Odds Calculator — Handicap &amp; Total Line Synthesis" />
   <meta property="og:description" content="Calculate exact stake splits and synthetic odds for adjacent Asian handicap and total-market lines." />
-  <meta property="og:url" content="https://russellsun.com/asian-odds-calculator" />
   <meta property="og:type" content="website" />
   <link rel="stylesheet" href="/asian-odds-calculator/style.css" />
+  <meta name="referrer" content="no-referrer" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -17,7 +17,7 @@
   <header class="app-header">
     <div class="app-header__inner">
       <a class="app-header__home" href="/">&larr; Odds Tools</a>
-      <h1>Asian Line Synthesizer — Desktop Calculator</h1>
+      <h1>Asian Odds Calculator — Handicap &amp; Total Line Synthesis</h1>
       <p class="app-header__subtitle">
         Editable cells are <strong>yellow</strong>. Change any yellow input and the <strong>green</strong> results update immediately. No submit button needed.
       </p>
@@ -207,6 +207,16 @@
       <h2 class="panel__title" id="guide-heading">6. Formula &amp; Usage Guide</h2>
       <div class="panel__body">
         <details class="guide-item" open>
+          <summary>Worked example: Over 1.75</summary>
+          <p>For illustrative Over 1.5 odds of 1.80 and Over 2.5 odds of 5.00, the easier-quarter target is Over 1.75.
+            Its easier weight is (5 + 1) / (1.8 + 5) = 15/17; the harder weight is 2/17.
+            A 100-unit stake splits into 88.24 and 11.76 units (rounded), with synthetic decimal odds of 37/17 ≈ 2.1765 (displayed as 2.176).</p>
+          <p>This replicates standard quarter-line settlement: at exactly two goals the legs return 158.82 units,
+            matching half a win plus half a push at the synthetic price. At three or more goals both legs win;
+            at one or fewer both lose. Use adjacent half lines from the same market and settlement rules.
+            Prices are illustrative, vig remains included, and rounded stakes can slightly change returns.</p>
+        </details>
+        <details class="guide-item" open>
           <summary>How to identify the easier leg</summary>
           <p>
             The easier leg is whichever side is <strong>more likely to win</strong> — not necessarily the numerically
@@ -217,9 +227,9 @@
         <details class="guide-item">
           <summary>Why the split is odds-dependent (not 50/50)</summary>
           <p>
-            A simple 50/50 or linear split assumes both legs are equally likely, which is almost never true for
-            adjacent lines. This calculator uses <strong>exact settlement-replication weights</strong> derived from
-            each leg's decimal odds, so the synthetic price reflects the real probability implied by the market.
+            A fixed 50/50 split generally does not replicate the target line’s settlement. This calculator uses
+            <strong>odds-dependent settlement-replication weights</strong> derived from each leg’s decimal odds.
+            The synthetic price uses quoted odds under those settlement assumptions; it is not a true-probability estimate.
           </p>
         </details>
         <details class="guide-item">
@@ -281,7 +291,9 @@
   </main>
 
   <footer class="app-footer">
-    <p>© 2026 Russell Sun. Calculations run entirely in your browser — no data is sent anywhere.</p>
+    <p><a href="/no-vig-calculator/">No-Vig Calculator for margin removal</a> · <a href="https://github.com/wqs310/odds-tools">Odds Tools source code on GitHub</a></p>
+    <p>Calculations run in your browser. Decimal arithmetic uses JavaScript numbers; displayed results are rounded.</p>
+    <p>Shared page URLs include calculator inputs. They can appear in browser history and hosting logs; avoid sensitive information in shared links.</p>
   </footer>
 
   <script type="module" src="/asian-odds-calculator/app.js"></script>

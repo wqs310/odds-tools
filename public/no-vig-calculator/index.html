@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>No-Vig Probability Calculator</title>
+  <title>No-Vig Calculator — Fair Odds &amp; Implied Probability</title>
   <link rel="stylesheet" href="style.css" />
+  <meta name="referrer" content="no-referrer" />
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -21,6 +21,7 @@
   </header>
 
   <main id="main-content" class="app-main">
+    <noscript><p>Enable JavaScript to calculate results. The formula guide and example below are available without it.</p></noscript>
     <section class="panel" aria-labelledby="inputs-heading">
       <h2 class="panel__title" id="inputs-heading">1. Inputs</h2>
       <div class="panel__body panel__body--split">
@@ -29,13 +30,30 @@
             <legend>Market</legend>
             <div class="field">
               <label for="marketType">Market type</label>
-              <select id="marketType" name="marketType" class="input input--yellow"></select>
+              <select id="marketType" name="marketType" class="input input--yellow"><option value="1x2">1X2 (three outcomes)</option><option value="two-way">Two-way (two outcomes)</option></select>
             </div>
           </fieldset>
 
           <fieldset class="leg-group" id="oddsFieldset">
             <legend>Decimal odds</legend>
-            <div id="oddsFields" class="odds-fields"></div>
+            <!-- Initial default structure prevents layout shifts while the module loads. -->
+            <div id="oddsFields" class="odds-fields">
+              <div class="field">
+                <label for="odds-home">Home odds</label>
+                <input type="number" step="any" inputmode="decimal" id="odds-home" name="odds-home" class="input input--yellow odds-input" value="1.76" data-outcome-key="home" aria-describedby="odds-home-error" />
+                <p id="odds-home-error" class="field-error" role="alert" hidden></p>
+              </div>
+              <div class="field">
+                <label for="odds-draw">Draw odds</label>
+                <input type="number" step="any" inputmode="decimal" id="odds-draw" name="odds-draw" class="input input--yellow odds-input" value="3.5" data-outcome-key="draw" aria-describedby="odds-draw-error" />
+                <p id="odds-draw-error" class="field-error" role="alert" hidden></p>
+              </div>
+              <div class="field">
+                <label for="odds-away">Away odds</label>
+                <input type="number" step="any" inputmode="decimal" id="odds-away" name="odds-away" class="input input--yellow odds-input" value="4.75" data-outcome-key="away" aria-describedby="odds-away-error" />
+                <p id="odds-away-error" class="field-error" role="alert" hidden></p>
+              </div>
+            </div>
           </fieldset>
         </form>
 
@@ -63,7 +81,11 @@
                 <th scope="col">Fair Odds</th>
               </tr>
             </thead>
-            <tbody id="resultsBody"></tbody>
+            <tbody id="resultsBody">
+              <tr class="output-row"><th scope="row">Home</th><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr class="output-row"><th scope="row">Draw</th><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr class="output-row"><th scope="row">Away</th><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+            </tbody>
           </table>
         </div>
         <dl class="summary-grid">
@@ -92,7 +114,7 @@
             <legend>Range check</legend>
             <div class="field">
               <label for="targetOutcome">Outcome</label>
-              <select id="targetOutcome" name="targetOutcome" class="input input--yellow"></select>
+              <select id="targetOutcome" name="targetOutcome" class="input input--yellow"><option value="home">Home</option><option value="draw">Draw</option><option value="away">Away</option></select>
             </div>
             <div class="field">
               <label for="minimumPercent">Minimum %</label>
@@ -127,6 +149,15 @@
       <h2 class="panel__title" id="guide-heading">4. Formula Guide</h2>
       <div class="panel__body">
         <details class="guide-item" open>
+          <summary>Worked example: equal two-way odds</summary>
+          <p>Select Two-way and enter 1.91 for both outcomes. Each raw implied probability is 1 / 1.91 ≈ 52.3560%.
+            Their total is 104.7120%, an overround of 4.7120 percentage points. Dividing each raw probability
+            by the total gives 50.00% per outcome and fair decimal odds of 2.00.</p>
+          <p>Include every mutually exclusive outcome covering the market. Proportional normalization assumes the
+            margin scales all implied probabilities equally; it does not correct outcome-specific pricing bias
+            or predict results. Display values are rounded, and this example is illustrative rather than live pricing.</p>
+        </details>
+        <details class="guide-item" open>
           <summary>Proportional No-Vig Method</summary>
           <p>
             The calculator normalizes the bookmaker's implied probabilities so that they sum to 100%. The result is a market-derived no-vig estimate, not an independently modeled true probability.
@@ -147,7 +178,9 @@
   </main>
 
   <footer class="app-footer">
-    Private operations tool. Decimal odds only; V1 uses proportional normalization.
+    <p><a href="/asian-odds-calculator/">Asian Odds Calculator for line synthesis</a> · <a href="https://github.com/wqs310/odds-tools">Odds Tools source code on GitHub</a></p>
+    <p>Calculations run in your browser. Decimal arithmetic uses JavaScript numbers; displayed results are rounded.</p>
+    <p>Decimal odds only; proportional normalization provides market-derived estimates.</p>
   </footer>
 
   <script type="module" src="app.js"></script>

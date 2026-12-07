@@ -14,15 +14,11 @@ import {
 } from "./lib/formatting.js";
 import { DEFAULT_STATE, parseStateFromSearchParams, buildSearchParams } from "./lib/url-state.js";
 
-// Non-sensitive analytics only: no odds/lines/stake values are ever sent.
-// This site has no analytics wired up yet (only a commented-out Firebase
-// snippet on the homepage), so this stays a no-op unless a future
-// analytics integration defines window.dataLayer.
-function trackEvent(name, payload = {}) {
-  if (typeof window !== "undefined" && Array.isArray(window.dataLayer)) {
-    window.dataLayer.push({ event: name, ...payload });
-  }
-}
+import { createMeasurement } from "./lib/measurement.js";
+
+// Deliberately no transport. Keep attribution in memory, separate from share state.
+// Future collection requires approval and an adapter accepting only these objects.
+export const measurement = createMeasurement(window.location.search, document.referrer);
 
 const els = {
   easierLine: document.getElementById("easierLine"),
@@ -232,6 +228,7 @@ function render(state) {
 function handleInputChange() {
   const state = readStateFromForm();
   render(state);
+  measurement.calculatorUsed(Boolean(lastResults));
 }
 
 els.easierLine.addEventListener("input", handleInputChange);
@@ -241,18 +238,15 @@ els.harderOdds.addEventListener("input", handleInputChange);
 els.totalStake.addEventListener("input", handleInputChange);
 
 els.oddsFormat.addEventListener("change", () => {
-  trackEvent("odds_format_changed", { format: els.oddsFormat.value });
   handleInputChange();
 });
 
 els.selectedTarget.addEventListener("change", () => {
-  trackEvent("synthetic_target_selected", { target: els.selectedTarget.value });
   handleInputChange();
 });
 
 els.resetExampleBtn.addEventListener("click", () => {
   applyStateToForm(DEFAULT_STATE);
-  trackEvent("calculator_reset");
   render(DEFAULT_STATE);
 });
 
@@ -279,7 +273,7 @@ els.copyResultsBtn.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(summary);
     els.copyConfirmation.textContent = "Copied!";
-    trackEvent("results_copied");
+    measurement.resultsCopied();
   } catch {
     els.copyConfirmation.textContent = "Copy failed — please copy manually.";
   }
@@ -293,4 +287,4 @@ els.copyResultsBtn.addEventListener("click", async () => {
 const initialState = parseStateFromSearchParams(new URLSearchParams(window.location.search));
 applyStateToForm(initialState);
 render(initialState);
-trackEvent("calculator_page_viewed");
+measurement.pageView();

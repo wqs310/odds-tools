@@ -40,5 +40,19 @@ These are normalized market estimates, not an independent model of true probabil
 JavaScript number arithmetic is used, with rounding for display. The tools do not
 place bets or promise outcomes. Example presets are neutral demonstration inputs.
 
+Worked examples in the guides use illustrative prices: equal two-way odds of
+1.91 normalize to 50% each (fair odds 2.00); Over 1.5 at 1.80 and Over 2.5 at
+5.00 synthesize Over 1.75 with weights 15/17 and 2/17, decimal odds 37/17.
+Use matching settlement rules and all outcomes of a complete no-vig market.
+Rounded stakes can slightly change settlement returns.
+
+Asian share URLs contain inputs and can appear in history and hosting logs.
+Campaign labels are captured separately in memory and never added to share state.
+The inert measurement contract accepts only fixed event/page identifiers and
+allowlisted campaign/referral categories; it has no collector, storage or global
+analytics queue. Any future adapter needs explicit privacy review and must disable
+automatic URL, history, form and input capture. Standalone pages have no production
+canonical, verification token or analytics configuration.
+
 Calculation logic lives in each tool's `lib/`; app files only connect the UI.
 Tests use Node's built-in runner. See CONTRIBUTING.md and SECURITY.md.
